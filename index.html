@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আয়-ব্যয় ট্র্যাকার</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Authentication Styles */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+
+        .auth-box {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .auth-box h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .auth-box p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .demo-btn {
+            background: #6c757d;
+            color: white;
+        }
+
+        .local-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        /* Main App Styles */
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: none;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .app-header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .logout-btn, .export-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .export-btn {
+            background: #17a2b8;
+        }
+
+        /* Tab Navigation */
+        .tab-navigation {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .tabs-container {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+        }
+
+        .tab-active {
+            background: #007bff;
+            color: white;
+        }
+
+        .tab-inactive {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .tab-close-btn {
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            padding: 2px 5px;
+            border-radius: 50%;
+            font-size: 12px;
+            opacity: 0.7;
+            transition: all 0.2s ease;
+        }
+
+        .tab-close-btn:hover {
+            background: rgba(0,0,0,0.1);
+            opacity: 1;
+        }
+
+        .add-tab-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        /* Summary Section */
+        .summary-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .summary-card.income {
+            border-top: 4px solid #28a745;
+        }
+
+        .summary-card.expense {
+            border-top: 4px solid #dc3545;
+        }
+
+        .summary-card.balance {
+            border-top: 4px solid #007bff;
+        }
+
+        .summary-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .summary-card .amount {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .income .amount { color: #28a745; }
+        .expense .amount { color: #dc3545; }
+        .balance .amount { color: #333; }
+        .balance-negative .amount { color: #dc3545; font-weight: bold; }
+
+        /* Forms Section */
+        .forms-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .form-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .form-container h3 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f8f9fa;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        .calculator-btn {
+            position: absolute;
+            right: 10px;
+            top: 35px;
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #666;
+            padding: 5px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .calculator-btn:hover {
+            background: #f8f9fa;
+            color: #007bff;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: #0056b3;
+        }
+
+        .category-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .add-category-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 12px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        /* Transactions Section */
+        .transactions-section {
+            padding: 30px;
+        }
+
+        .transactions-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .transaction-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+
+        .transaction-income {
+            background: #f8fff9;
+            border-left-color: #28a745;
+        }
+
+        .transaction-expense {
+            background: #fff8f8;
+            border-left-color: #dc3545;
+        }
+
+        .transaction-info {
+            flex-grow: 1;
+        }
+
+        .transaction-amount {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .transaction-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-top: 5px;
+        }
+
+        .transaction-title {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .transaction-description {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .transaction-date {
+            color: #888;
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .transaction-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .edit-btn, .delete-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .edit-btn {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-cancel {
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .btn-save {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        /* Calculator Modal */
+        .calculator-modal {
+            max-width: 300px;
+        }
+
+        .calculator-display {
+            width: 100%;
+            padding: 15px;
+            font-size: 24px;
+            text-align: right;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+        }
+
+        .calculator-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .calc-btn {
+            padding: 15px;
+            font-size: 18px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .calc-btn:hover {
+            background: #f8f9fa;
+        }
+
+        .calc-btn.operator {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+
+        .calc-btn.equals {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .calc-btn.clear {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        /* Export Modal */
+        .export-modal {
+            text-align: center;
+        }
+
+        .export-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .export-option {
+            padding: 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .export-option:hover {
+            border-color: #007bff;
+            background: #f8f9fa;
+        }
+
+        .export-option.selected {
+            border-color: #007bff;
+            background: #e7f3ff;
+        }
+
+        .export-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .export-option h4 {
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .export-option p {
+            color: #666;
+            font-size: 12px;
+        }
+
+        /* Delete Confirmation Modal */
+        .delete-modal {
+            text-align: center;
+        }
+
+        .delete-modal h3 {
+            color: #dc3545;
+            margin-bottom: 15px;
+        }
+
+        .delete-modal p {
+            margin-bottom: 20px;
+            color: #666;
+        }
+
+        .delete-warning {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Tab Modal */
+        .tab-modal {
+            text-align: center;
+        }
+
+        .tab-form {
+            text-align: left;
+        }
+
+        /* Edit Transaction Modal */
+        .edit-transaction-modal .form-group {
+            position: relative;
+        }
+
+        .edit-transaction-modal .calculator-btn {
+            top: 35px;
+        }
+
+        /* Warning Message */
+        .warning-message {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-size: 14px;
+            text-align: center;
+            display: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .summary-section {
+                grid-template-columns: 1fr;
+            }
+
+            .forms-section {
+                grid-template-columns: 1fr;
+            }
+
+            .app-header {
+                padding: 15px;
+            }
+
+            .user-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .category-container {
+                flex-direction: column;
+            }
+
+            .modal-content {
+                padding: 20px;
+                margin: 20px;
+            }
+
+            .transaction-actions {
+                flex-direction: column;
+            }
+
+            .export-options {
+                grid-template-columns: 1fr;
+            }
+
+            .transaction-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .transaction-actions {
+                align-self: flex-end;
+            }
+
+            .tab-navigation {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .tabs-container {
+                width: 100%;
+                overflow-x: auto;
+            }
+
+            .calculator-buttons {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 5px;
+            }
+
+            .calc-btn {
+                padding: 12px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Authentication Screen -->
+    <div id="authContainer" class="auth-container">
+        <div class="auth-box">
+            <h2>আপনার আয়-ব্যয় ট্র্যাক করুন</h2>
+            <p>লগইন করে আপনার দৈনন্দিন আয়-ব্যয়ের হিসাব রাখুন</p>
+            
+            <button class="auth-btn demo-btn" onclick="demoSignIn()">
+                🚀 ডেমো অ্যাকাউন্ট ব্যবহার করুন
+            </button>
+            
+            <div style="margin: 15px 0; text-align: center; color: #666">বা</div>
+            
+            <button class="auth-btn local-btn" onclick="localSignIn()">
+                🔐 স্থানীয় অ্যাকাউন্ট তৈরি করুন
+            </button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appContainer" class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1>💰 আয়-ব্যয় ট্র্যাকার</h1>
+            <div class="user-info">
+                <span id="userGreeting">স্বাগতম, ব্যবহারকারী</span>
+                <button class="export-btn" onclick="openExportModal()">
+                    📊 রিপোর্ট ডাউনলোড
+                </button>
+                <button class="logout-btn" onclick="handleSignOut()">
+                    লগআউট
+                </button>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <div class="tab-navigation">
+            <div class="tabs-container" id="tabsContainer">
+                <!-- Tabs will be dynamically added here -->
+            </div>
+            <button class="add-tab-btn" onclick="openAddTabModal()">
+                + নতুন ট্যাব
+            </button>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="summary-section">
+            <div class="summary-card income">
+                <h3>মোট আয়</h3>
+                <div id="totalIncome" class="amount">৳০</div>
+            </div>
+            <div class="summary-card expense">
+                <h3>মোট ব্যয়</h3>
+                <div id="totalExpense" class="amount">৳০</div>
+            </div>
+            <div id="balanceCard" class="summary-card balance">
+                <h3>বর্তমান ব্যালেন্স</h3>
+                <div id="balanceAmount" class="amount">৳০</div>
+            </div>
+        </div>
+
+        <!-- Warning Message -->
+        <div id="warningMessage" class="warning-message">
+            ⚠️ সতর্কতা: আপনার ব্যয় আয়ের থেকে বেশি!
+        </div>
+
+        <!-- Transaction Forms -->
+        <div class="forms-section">
+            <!-- Income Form -->
+            <div class="form-container">
+                <h3>➕ নতুন আয় যোগ করুন</h3>
+                <form id="incomeForm">
+                    <div class="form-group">
+                        <label>পরিমাণ (৳)</label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="incomeAmount"
+                            placeholder="আয়ের পরিমাণ লিখুন"
+                            required
+                        />
+                        <button type="button" class="calculator-btn" onclick="openCalculator('incomeAmount')">
+                            🧮
+                        </button>
+                    </div>
+                    <div class="form-group">
+                        <label>উৎস</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="incomeSource"
+                            placeholder="যেমন: বেতন, ব্যবসা"
+                            required
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label>বিবরণ (ঐচ্ছিক)</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="incomeDescription"
+                            placeholder="অতিরিক্ত তথ্য"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label>তারিখ (ঐচ্ছিক)</label>
+                        <input
+                            type="date"
+                            class="form-control"
+                            id="incomeDate"
+                        />
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        আয় সংরক্ষণ করুন
+                    </button>
+                </form>
+            </div>
+
+            <!-- Expense Form -->
+            <div class="form-container">
+                <h3>➖ নতুন ব্যয় যোগ করুন</h3>
+                <form id="expenseForm">
+                    <div class="form-group">
+                        <label>পরিমাণ (৳)</label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="expenseAmount"
+                            placeholder="ব্যয়ের পরিমাণ লিখুন"
+                            required
+                        />
+                        <button type="button" class="calculator-btn" onclick="openCalculator('expenseAmount')">
+                            🧮
+                        </button>
+                    </div>
+                    <div class="form-group">
+                        <label>বিভাগ</label>
+                        <div class="category-container">
+                            <select class="form-control" id="expenseCategory" required>
+                                <option value="">বিভাগ নির্বাচন করুন</option>
+                                <option value="খাবার">খাবার</option>
+                                <option value="বাসা ভাড়া">বাসা ভাড়া</option>
+                                <option value="পরিবহন">পরিবহন</option>
+                                <option value="শপিং">শপিং</option>
+                                <option value="বিল">বিল</option>
+                                <option value="চিকিৎসা">চিকিৎসা</option>
+                                <option value="বিনোদন">বিনোদন</option>
+                            </select>
+                            <button type="button" class="add-category-btn" onclick="addNewCategory()">
+                                + নতুন
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>বিবরণ (ঐচ্ছিক)</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="expenseDescription"
+                            placeholder="অতিরিক্ত তথ্য"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label>তারিখ (ঐচ্ছিক)</label>
+                        <input
+                            type="date"
+                            class="form-control"
+                            id="expenseDate"
+                        />
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        ব্যয় সংরক্ষণ করুন
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Transactions List -->
+        <div class="transactions-section">
+            <h3>সর্বশেষ ট্রানজেকশন</h3>
+            <div id="transactionsList" class="transaction-list">
+                <div class="empty-state">
+                    কোন ট্রানজেকশন নেই। প্রথম ট্রানজেকশন যোগ করুন।
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calculator Modal -->
+    <div id="calculatorModal" class="modal-overlay">
+        <div class="modal-content calculator-modal">
+            <h3>ক্যালকুলেটর</h3>
+            <input type="text" id="calculatorDisplay" class="calculator-display" readonly value="0">
+            <div class="calculator-buttons">
+                <button class="calc-btn clear" onclick="calculatorClear()">C</button>
+                <button class="calc-btn" onclick="calculatorBackspace()">⌫</button>
+                <button class="calc-btn operator" onclick="calculatorInput('/')">/</button>
+                <button class="calc-btn operator" onclick="calculatorInput('*')">×</button>
+                
+                <button class="calc-btn" onclick="calculatorInput('7')">7</button>
+                <button class="calc-btn" onclick="calculatorInput('8')">8</button>
+                <button class="calc-btn" onclick="calculatorInput('9')">9</button>
+                <button class="calc-btn operator" onclick="calculatorInput('-')">-</button>
+                
+                <button class="calc-btn" onclick="calculatorInput('4')">4</button>
+                <button class="calc-btn" onclick="calculatorInput('5')">5</button>
+                <button class="calc-btn" onclick="calculatorInput('6')">6</button>
+                <button class="calc-btn operator" onclick="calculatorInput('+')">+</button>
+                
+                <button class="calc-btn" onclick="calculatorInput('1')">1</button>
+                <button class="calc-btn" onclick="calculatorInput('2')">2</button>
+                <button class="calc-btn" onclick="calculatorInput('3')">3</button>
+                <button class="calc-btn equals" onclick="calculatorCalculate()" style="grid-row: span 2;">=</button>
+                
+                <button class="calc-btn" onclick="calculatorInput('0')" style="grid-column: span 2;">0</button>
+                <button class="calc-btn" onclick="calculatorInput('.')">.</button>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeCalculator()">
+                    বাতিল
+                </button>
+                <button class="btn-save" onclick="applyCalculatorResult()">
+                    ব্যবহার করুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div id="exportModal" class="modal-overlay">
+        <div class="modal-content export-modal">
+            <h3>রিপোর্ট ডাউনলোড করুন</h3>
+            <p>আপনার আয়-ব্যয়ের রিপোর্ট ডাউনলোড করার ফরম্যাট নির্বাচন করুন</p>
+            
+            <div class="export-options">
+                <div class="export-option" onclick="selectExportType('excel')">
+                    <div class="export-icon">📊</div>
+                    <h4>Excel ফরম্যাট</h4>
+                    <p>এক্সেল ফাইলে ডাউনলোড করুন</p>
+                </div>
+                
+                <div class="export-option" onclick="selectExportType('pdf')">
+                    <div class="export-icon">📄</div>
+                    <h4>HTML ফরম্যাট</h4>
+                    <p>HTML ফাইলে ডাউনলোড করুন</p>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeExportModal()">
+                    বাতিল
+                </button>
+                <button id="exportButton" class="btn-save" onclick="handleExport()" disabled>
+                    ডাউনলোড করুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal-overlay">
+        <div class="modal-content delete-modal">
+            <h3>ট্রানজেকশন ডিলিট করুন</h3>
+            
+            <div class="delete-warning">
+                ⚠️ আপনি একটি ট্রানজেকশন ডিলিট করতে চলেছেন
+            </div>
+
+            <p id="deleteMessage">আপনি কি নিশ্চিত যে আপনি এই ট্রানজেকশনটি ডিলিট করতে চান?</p>
+
+            <div id="deletePreview" style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                <!-- Transaction preview will be inserted here -->
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeDeleteModal()">
+                    বাতিল
+                </button>
+                <button class="btn-save" onclick="confirmDelete()" style="background: #dc3545">
+                    হ্যাঁ, ডিলিট করুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Tab Modal -->
+    <div id="tabModal" class="modal-overlay">
+        <div class="modal-content tab-modal">
+            <h3 id="tabModalTitle">নতুন ট্যাব যোগ করুন</h3>
+            
+            <form id="tabForm" class="tab-form">
+                <div class="form-group">
+                    <label>ট্যাবের নাম</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="tabName"
+                        placeholder="ট্যাবের নাম লিখুন"
+                        required
+                    />
+                </div>
+            </form>
+
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeTabModal()">
+                    বাতিল
+                </button>
+                <button class="btn-save" onclick="saveTab()">
+                    সংরক্ষণ করুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Tab Modal -->
+    <div id="deleteTabModal" class="modal-overlay">
+        <div class="modal-content delete-modal">
+            <h3>ট্যাব ডিলিট করুন</h3>
+            
+            <div class="delete-warning">
+                ⚠️ আপনি একটি ট্যাব ডিলিট করতে চলেছেন। এই ট্যাবের সব ট্রানজেকশন ডিলিট হয়ে যাবে!
+            </div>
+
+            <p id="deleteTabMessage">আপনি কি নিশ্চিত যে আপনি এই ট্যাবটি ডিলিট করতে চান?</p>
+
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeDeleteTabModal()">
+                    বাতিল
+                </button>
+                <button class="btn-save" onclick="confirmDeleteTab()" style="background: #dc3545">
+                    হ্যাঁ, ডিলিট করুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Transaction Modal -->
+    <div id="editTransactionModal" class="modal-overlay">
+        <div class="modal-content edit-transaction-modal">
+            <h3 id="editTransactionTitle">ট্রানজেকশন সম্পাদনা করুন</h3>
+            
+            <form id="editTransactionForm">
+                <div class="form-group">
+                    <label>পরিমাণ (৳)</label>
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="editAmount"
+                        required
+                    />
+                    <button type="button" class="calculator-btn" onclick="openCalculator('editAmount')">
+                        🧮
+                    </button>
+                </div>
+                <div class="form-group" id="editSourceGroup">
+                    <label>উৎস</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="editSource"
+                        required
+                    />
+                </div>
+                <div class="form-group" id="editCategoryGroup" style="display: none;">
+                    <label>বিভাগ</label>
+                    <select class="form-control" id="editCategory" required>
+                        <option value="">বিভাগ নির্বাচন করুন</option>
+                        <option value="খাবার">খাবার</option>
+                        <option value="বাসা ভাড়া">বাসা ভাড়া</option>
+                        <option value="পরিবহন">পরিবহন</option>
+                        <option value="শপিং">শপিং</option>
+                        <option value="বিল">বিল</option>
+                        <option value="চিকিৎসা">চিকিৎসা</option>
+                        <option value="বিনোদন">বিনোদন</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>বিবরণ (ঐচ্ছিক)</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="editDescription"
+                    />
+                </div>
+                <div class="form-group">
+                    <label>তারিখ</label>
+                    <input
+                        type="date"
+                        class="form-control"
+                        id="editDate"
+                        required
+                    />
+                </div>
+            </form>
+
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeEditTransactionModal()">
+                    বাতিল
+                </button>
+                <button class="btn-save" onclick="saveEditedTransaction()">
+                    সংরক্ষণ করুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let tabs = [
+            { id: 'personal', name: 'ব্যক্তিগত', isActive: true }
+        ];
+        let activeTab = 'personal';
+        let transactions = {
+            personal: { incomes: [], expenses: [] }
+        };
+        let expenseCategories = ['খাবার', 'বাসা ভাড়া', 'পরিবহন', 'শপিং', 'বিল', 'চিকিৎসা', 'বিনোদন'];
+        let selectedExportType = '';
+        let transactionToDelete = null;
+        let tabToDelete = null;
+        let editingTabId = null;
+        let editingTransaction = null;
+        let currentCalculatorTarget = null;
+        let calculatorValue = '0';
+
+        // Initialize the app
+        function initApp() {
+            loadUserData();
+            setupEventListeners();
+            setDefaultDates();
+            renderTabs();
+        }
+
+        // Load user data from localStorage
+        function loadUserData() {
+            const savedUser = localStorage.getItem('financeUser');
+            const savedTabs = localStorage.getItem('financeTabs');
+            const savedTransactions = localStorage.getItem('financeTransactions');
+            const savedActiveTab = localStorage.getItem('activeTab');
+            const savedCategories = localStorage.getItem('expenseCategories');
+
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showMainApp();
+            }
+
+            if (savedTabs) {
+                tabs = JSON.parse(savedTabs);
+            }
+
+            if (savedTransactions) {
+                transactions = JSON.parse(savedTransactions);
+            }
+
+            if (savedActiveTab) {
+                activeTab = savedActiveTab;
+            }
+
+            if (savedCategories) {
+                expenseCategories = JSON.parse(savedCategories);
+                updateCategoryDropdown();
+            }
+
+            updateUI();
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('financeUser', JSON.stringify(currentUser));
+            localStorage.setItem('financeTabs', JSON.stringify(tabs));
+            localStorage.setItem('financeTransactions', JSON.stringify(transactions));
+            localStorage.setItem('activeTab', activeTab);
+            localStorage.setItem('expenseCategories', JSON.stringify(expenseCategories));
+        }
+
+        // Authentication functions
+        function demoSignIn() {
+            currentUser = {
+                uid: 'demo-user',
+                displayName: 'ডেমো ব্যবহারকারী',
+                email: 'demo@example.com',
+                isDemo: true
+            };
+            showMainApp();
+            saveData();
+        }
+
+        function localSignIn() {
+            const userName = prompt('আপনার নাম লিখুন:');
+            const userEmail = prompt('আপনার ইমেইল লিখুন:');
+            
+            if (userName && userEmail) {
+                currentUser = {
+                    uid: 'local-' + Date.now(),
+                    displayName: userName,
+                    email: userEmail,
+                    isLocal: true
+                };
+                showMainApp();
+                saveData();
+                alert('স্বাগতম ' + userName + '! লগইন সফল।');
+            }
+        }
+
+        function handleSignOut() {
+            currentUser = null;
+            document.getElementById('authContainer').style.display = 'flex';
+            document.getElementById('appContainer').style.display = 'none';
+            saveData();
+        }
+
+        function showMainApp() {
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            document.getElementById('userGreeting').textContent = `স্বাগতম, ${currentUser.displayName}`;
+        }
+
+        // Tab Management Functions
+        function renderTabs() {
+            const tabsContainer = document.getElementById('tabsContainer');
+            tabsContainer.innerHTML = '';
+
+            tabs.forEach(tab => {
+                const tabElement = document.createElement('button');
+                tabElement.className = tab.isActive ? 'tab-btn tab-active' : 'tab-btn tab-inactive';
+                tabElement.innerHTML = `
+                    ${tab.name}
+                    <button class="tab-close-btn" onclick="event.stopPropagation(); deleteTab('${tab.id}')">×</button>
+                `;
+                tabElement.onclick = () => switchTab(tab.id);
+                
+                tabsContainer.appendChild(tabElement);
+            });
+        }
+
+        function switchTab(tabId) {
+            // Update active tab
+            tabs.forEach(tab => {
+                tab.isActive = tab.id === tabId;
+            });
+            activeTab = tabId;
+            
+            renderTabs();
+            updateUI();
+            saveData();
+        }
+
+        function openAddTabModal() {
+            editingTabId = null;
+            document.getElementById('tabModalTitle').textContent = 'নতুন ট্যাব যোগ করুন';
+            document.getElementById('tabName').value = '';
+            document.getElementById('tabModal').style.display = 'flex';
+        }
+
+        function openEditTabModal(tabId) {
+            const tab = tabs.find(t => t.id === tabId);
+            if (tab) {
+                editingTabId = tabId;
+                document.getElementById('tabModalTitle').textContent = 'ট্যাব সম্পাদনা করুন';
+                document.getElementById('tabName').value = tab.name;
+                document.getElementById('tabModal').style.display = 'flex';
+            }
+        }
+
+        function closeTabModal() {
+            document.getElementById('tabModal').style.display = 'none';
+        }
+
+        function saveTab() {
+            const tabName = document.getElementById('tabName').value.trim();
+            
+            if (!tabName) {
+                alert('দয়া করে ট্যাবের নাম লিখুন।');
+                return;
+            }
+
+            if (editingTabId) {
+                // Edit existing tab
+                const tabIndex = tabs.findIndex(t => t.id === editingTabId);
+                if (tabIndex !== -1) {
+                    tabs[tabIndex].name = tabName;
+                }
+            } else {
+                // Create new tab
+                const newTab = {
+                    id: 'tab-' + Date.now(),
+                    name: tabName,
+                    isActive: false
+                };
+                
+                tabs.push(newTab);
+                
+                // Initialize transactions for new tab
+                transactions[newTab.id] = { incomes: [], expenses: [] };
+                
+                // Switch to new tab
+                switchTab(newTab.id);
+            }
+
+            renderTabs();
+            closeTabModal();
+            saveData();
+            alert(editingTabId ? 'ট্যাব সফলভাবে আপডেট করা হয়েছে!' : 'নতুন ট্যাব যোগ করা হয়েছে!');
+        }
+
+        function deleteTab(tabId) {
+            if (tabs.length <= 1) {
+                alert('আপনার কমপক্ষে একটি ট্যাব থাকতে হবে!');
+                return;
+            }
+
+            const tab = tabs.find(t => t.id === tabId);
+            if (!tab) return;
+
+            tabToDelete = tabId;
+            document.getElementById('deleteTabMessage').textContent = 
+                `আপনি কি নিশ্চিত যে আপনি "${tab.name}" ট্যাবটি ডিলিট করতে চান? এই ট্যাবের সব ট্রানজেকশন ডিলিট হয়ে যাবে!`;
+            document.getElementById('deleteTabModal').style.display = 'flex';
+        }
+
+        function confirmDeleteTab() {
+            if (!tabToDelete) return;
+
+            // Find the tab to delete
+            const tabIndex = tabs.findIndex(t => t.id === tabToDelete);
+            if (tabIndex === -1) return;
+
+            // If deleting active tab, switch to another tab
+            if (activeTab === tabToDelete) {
+                const newActiveTab = tabs.find(t => t.id !== tabToDelete);
+                if (newActiveTab) {
+                    activeTab = newActiveTab.id;
+                }
+            }
+
+            // Remove tab and its transactions
+            tabs.splice(tabIndex, 1);
+            delete transactions[tabToDelete];
+
+            renderTabs();
+            updateUI();
+            closeDeleteTabModal();
+            saveData();
+            alert('ট্যাব সফলভাবে ডিলিট করা হয়েছে!');
+        }
+
+        function closeDeleteTabModal() {
+            document.getElementById('deleteTabModal').style.display = 'none';
+            tabToDelete = null;
+        }
+
+        // Calculator Functions
+        function openCalculator(targetId) {
+            currentCalculatorTarget = targetId;
+            calculatorValue = document.getElementById(targetId).value || '0';
+            document.getElementById('calculatorDisplay').value = calculatorValue;
+            document.getElementById('calculatorModal').style.display = 'flex';
+        }
+
+        function closeCalculator() {
+            document.getElementById('calculatorModal').style.display = 'none';
+            currentCalculatorTarget = null;
+        }
+
+        function calculatorInput(value) {
+            if (calculatorValue === '0' && value !== '.') {
+                calculatorValue = value;
+            } else {
+                calculatorValue += value;
+            }
+            document.getElementById('calculatorDisplay').value = calculatorValue;
+        }
+
+        function calculatorClear() {
+            calculatorValue = '0';
+            document.getElementById('calculatorDisplay').value = calculatorValue;
+        }
+
+        function calculatorBackspace() {
+            if (calculatorValue.length > 1) {
+                calculatorValue = calculatorValue.slice(0, -1);
+            } else {
+                calculatorValue = '0';
+            }
+            document.getElementById('calculatorDisplay').value = calculatorValue;
+        }
+
+        function calculatorCalculate() {
+            try {
+                // Replace × with * for evaluation
+                let expression = calculatorValue.replace(/×/g, '*');
+                // Use Function constructor for safe evaluation
+                let result = Function('"use strict"; return (' + expression + ')')();
+                calculatorValue = result.toString();
+                document.getElementById('calculatorDisplay').value = calculatorValue;
+            } catch (error) {
+                calculatorValue = 'Error';
+                document.getElementById('calculatorDisplay').value = calculatorValue;
+            }
+        }
+
+        function applyCalculatorResult() {
+            if (currentCalculatorTarget) {
+                document.getElementById(currentCalculatorTarget).value = calculatorValue;
+            }
+            closeCalculator();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('incomeForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addIncome();
+            });
+            
+            document.getElementById('expenseForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addExpense();
+            });
+        }
+
+        // Set default dates to today
+        function setDefaultDates() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('incomeDate').value = today;
+            document.getElementById('expenseDate').value = today;
+        }
+
+        // Update category dropdown
+        function updateCategoryDropdown() {
+            const dropdown = document.getElementById('expenseCategory');
+            const editDropdown = document.getElementById('editCategory');
+            
+            // Clear existing options except the first one
+            while (dropdown.children.length > 1) {
+                dropdown.removeChild(dropdown.lastChild);
+            }
+            while (editDropdown.children.length > 1) {
+                editDropdown.removeChild(editDropdown.lastChild);
+            }
+            
+            // Add categories
+            expenseCategories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                dropdown.appendChild(option);
+
+                const editOption = document.createElement('option');
+                editOption.value = category;
+                editOption.textContent = category;
+                editDropdown.appendChild(editOption);
+            });
+        }
+
+        // Add new category
+        function addNewCategory() {
+            const newCategory = prompt('নতুন ব্যয় বিভাগের নাম লিখুন:');
+            if (newCategory && newCategory.trim() && !expenseCategories.includes(newCategory)) {
+                expenseCategories.push(newCategory);
+                updateCategoryDropdown();
+                saveData();
+                alert(`"${newCategory}" বিভাগ যোগ করা হয়েছে!`);
+            } else if (expenseCategories.includes(newCategory)) {
+                alert('এই বিভাগটি ইতিমধ্যে存在!');
+            }
+        }
+
+        // Add income
+        function addIncome() {
+            const amount = parseFloat(document.getElementById('incomeAmount').value);
+            const source = document.getElementById('incomeSource').value;
+            const description = document.getElementById('incomeDescription').value;
+            const date = document.getElementById('incomeDate').value || new Date().toISOString().split('T')[0];
+
+            if (!amount || !source) {
+                alert('দয়া করে পরিমাণ এবং উৎস পূরণ করুন।');
+                return;
+            }
+
+            const newIncome = {
+                id: Date.now(),
+                amount: amount,
+                source: source,
+                description: description,
+                date: date,
+                type: 'income'
+            };
+
+            if (!transactions[activeTab]) {
+                transactions[activeTab] = { incomes: [], expenses: [] };
+            }
+
+            transactions[activeTab].incomes.push(newIncome);
+            updateUI();
+            saveData();
+            
+            // Reset form
+            document.getElementById('incomeForm').reset();
+            setDefaultDates();
+            alert('আয় সফলভাবে যোগ করা হয়েছে!');
+        }
+
+        // Add expense
+        function addExpense() {
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+            const category = document.getElementById('expenseCategory').value;
+            const description = document.getElementById('expenseDescription').value;
+            const date = document.getElementById('expenseDate').value || new Date().toISOString().split('T')[0];
+
+            if (!amount || !category) {
+                alert('দয়া করে পরিমাণ এবং বিভাগ পূরণ করুন।');
+                return;
+            }
+
+            const newExpense = {
+                id: Date.now(),
+                amount: amount,
+                category: category,
+                description: description,
+                date: date,
+                type: 'expense'
+            };
+
+            if (!transactions[activeTab]) {
+                transactions[activeTab] = { incomes: [], expenses: [] };
+            }
+
+            transactions[activeTab].expenses.push(newExpense);
+            updateUI();
+            saveData();
+            
+            // Reset form
+            document.getElementById('expenseForm').reset();
+            setDefaultDates();
+            alert('ব্যয় সফলভাবে যোগ করা হয়েছে!');
+        }
+
+        // Edit Transaction Functions
+        function editTransaction(id, type) {
+            const currentTabData = transactions[activeTab] || { incomes: [], expenses: [] };
+            const transaction = type === 'income' 
+                ? currentTabData.incomes.find(t => t.id === id)
+                : currentTabData.expenses.find(t => t.id === id);
+                
+            if (transaction) {
+                editingTransaction = {
+                    id: id,
+                    type: type,
+                    transaction: transaction
+                };
+
+                // Set modal title
+                document.getElementById('editTransactionTitle').textContent = 
+                    `${type === 'income' ? 'আয়' : 'ব্যয়'} ট্রানজেকশন সম্পাদনা করুন`;
+
+                // Fill form with transaction data
+                document.getElementById('editAmount').value = transaction.amount;
+                document.getElementById('editDescription').value = transaction.description || '';
+                document.getElementById('editDate').value = transaction.date;
+
+                // Show/hide appropriate fields
+                if (type === 'income') {
+                    document.getElementById('editSourceGroup').style.display = 'block';
+                    document.getElementById('editCategoryGroup').style.display = 'none';
+                    document.getElementById('editSource').value = transaction.source;
+                } else {
+                    document.getElementById('editSourceGroup').style.display = 'none';
+                    document.getElementById('editCategoryGroup').style.display = 'block';
+                    document.getElementById('editCategory').value = transaction.category;
+                }
+
+                document.getElementById('editTransactionModal').style.display = 'flex';
+            }
+        }
+
+        function closeEditTransactionModal() {
+            document.getElementById('editTransactionModal').style.display = 'none';
+            editingTransaction = null;
+        }
+
+        function saveEditedTransaction() {
+            if (!editingTransaction) return;
+
+            const amount = parseFloat(document.getElementById('editAmount').value);
+            const description = document.getElementById('editDescription').value;
+            const date = document.getElementById('editDate').value;
+
+            if (!amount || !date) {
+                alert('দয়া করে পরিমাণ এবং তারিখ পূরণ করুন।');
+                return;
+            }
+
+            const currentTabData = transactions[activeTab];
+            if (!currentTabData) return;
+
+            // Find and update the transaction
+            if (editingTransaction.type === 'income') {
+                const source = document.getElementById('editSource').value;
+                if (!source) {
+                    alert('দয়া করে উৎস পূরণ করুন।');
+                    return;
+                }
+
+                const incomeIndex = currentTabData.incomes.findIndex(t => t.id === editingTransaction.id);
+                if (incomeIndex !== -1) {
+                    currentTabData.incomes[incomeIndex] = {
+                        ...currentTabData.incomes[incomeIndex],
+                        amount: amount,
+                        source: source,
+                        description: description,
+                        date: date
+                    };
+                }
+            } else {
+                const category = document.getElementById('editCategory').value;
+                if (!category) {
+                    alert('দয়া করে বিভাগ পূরণ করুন।');
+                    return;
+                }
+
+                const expenseIndex = currentTabData.expenses.findIndex(t => t.id === editingTransaction.id);
+                if (expenseIndex !== -1) {
+                    currentTabData.expenses[expenseIndex] = {
+                        ...currentTabData.expenses[expenseIndex],
+                        amount: amount,
+                        category: category,
+                        description: description,
+                        date: date
+                    };
+                }
+            }
+
+            updateUI();
+            saveData();
+            closeEditTransactionModal();
+            alert('ট্রানজেকশন সফলভাবে আপডেট করা হয়েছে!');
+        }
+
+        // Calculate totals
+        function calculateTotals() {
+            const currentTabData = transactions[activeTab] || { incomes: [], expenses: [] };
+            const totalIncome = currentTabData.incomes.reduce((sum, item) => sum + item.amount, 0);
+            const totalExpense = currentTabData.expenses.reduce((sum, item) => sum + item.amount, 0);
+            const balance = totalIncome - totalExpense;
+            
+            return { totalIncome, totalExpense, balance };
+        }
+
+        // Format date for display
+        function formatDisplayDate(dateString) {
+            if (!dateString) return 'তারিখ নেই';
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('bn-BD', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            } catch (error) {
+                return dateString;
+            }
+        }
+
+        // Update UI
+        function updateUI() {
+            const { totalIncome, totalExpense, balance } = calculateTotals();
+            
+            // Update summary cards
+            document.getElementById('totalIncome').textContent = `৳${totalIncome.toLocaleString('bn-BD')}`;
+            document.getElementById('totalExpense').textContent = `৳${totalExpense.toLocaleString('bn-BD')}`;
+            document.getElementById('balanceAmount').textContent = `${balance < 0 ? '-' : ''}৳${Math.abs(balance).toLocaleString('bn-BD')}`;
+            
+            // Update balance card style
+            const balanceCard = document.getElementById('balanceCard');
+            if (balance < 0) {
+                balanceCard.classList.add('balance-negative');
+            } else {
+                balanceCard.classList.remove('balance-negative');
+            }
+            
+            // Show/hide warning message
+            const warningMessage = document.getElementById('warningMessage');
+            if (balance < 0) {
+                warningMessage.style.display = 'block';
+            } else {
+                warningMessage.style.display = 'none';
+            }
+            
+            // Update transactions list
+            updateTransactionsList();
+        }
+
+        // Update transactions list
+        function updateTransactionsList() {
+            const container = document.getElementById('transactionsList');
+            const currentTabData = transactions[activeTab] || { incomes: [], expenses: [] };
+            const allTransactions = [
+                ...currentTabData.incomes.map(t => ({ ...t, transactionType: 'income' })),
+                ...currentTabData.expenses.map(t => ({ ...t, transactionType: 'expense' }))
+            ].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (allTransactions.length === 0) {
+                container.innerHTML = '<div class="empty-state">কোন ট্রানজেকশন নেই। প্রথম ট্রানজেকশন যোগ করুন।</div>';
+                return;
+            }
+            
+            container.innerHTML = allTransactions.map(transaction => `
+                <div class="transaction-item ${transaction.type === 'income' ? 'transaction-income' : 'transaction-expense'}">
+                    <div class="transaction-info">
+                        <div class="transaction-amount" style="color: ${transaction.type === 'income' ? '#28a745' : '#dc3545'}">
+                            ${transaction.type === 'income' ? '+' : '-'} ৳${transaction.amount.toLocaleString('bn-BD')}
+                        </div>
+                        <div class="transaction-details">
+                            <span class="transaction-title">
+                                ${transaction.type === 'income' ? transaction.source : transaction.category}
+                            </span>
+                            ${transaction.description ? `<span class="transaction-description">${transaction.description}</span>` : ''}
+                            <span class="transaction-date">
+                                📅 ${formatDisplayDate(transaction.date)}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="transaction-actions">
+                        <button class="edit-btn" onclick="editTransaction(${transaction.id}, '${transaction.transactionType}')" title="এডিট করুন">
+                            ✏️
+                        </button>
+                        <button class="delete-btn" onclick="deleteTransaction(${transaction.id}, '${transaction.transactionType}')" title="ডিলিট করুন">
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Delete transaction
+        function deleteTransaction(id, type) {
+            transactionToDelete = { id, type };
+            
+            const currentTabData = transactions[activeTab] || { incomes: [], expenses: [] };
+            const transaction = type === 'income' 
+                ? currentTabData.incomes.find(t => t.id === id)
+                : currentTabData.expenses.find(t => t.id === id);
+                
+            if (transaction) {
+                document.getElementById('deleteMessage').textContent = 
+                    `আপনি কি নিশ্চিত যে আপনি এই ${type === 'income' ? 'আয়' : 'ব্যয়'} ট্রানজেকশনটি ডিলিট করতে চান?`;
+                
+                document.getElementById('deletePreview').innerHTML = `
+                    <div style="font-weight: bold; margin-bottom: 5px;">
+                        ${type === 'income' ? transaction.source : transaction.category}
+                    </div>
+                    <div style="color: ${type === 'income' ? '#28a745' : '#dc3545'}; font-weight: bold; font-size: 18px;">
+                        ${type === 'income' ? '+' : '-'} ৳${transaction.amount.toLocaleString('bn-BD')}
+                    </div>
+                    ${transaction.description ? `<div style="color: #666; margin-top: 5px;">${transaction.description}</div>` : ''}
+                    <div style="color: #888; font-size: 12px; margin-top: 5px;">
+                        তারিখ: ${formatDisplayDate(transaction.date)}
+                    </div>
+                `;
+                
+                document.getElementById('deleteModal').style.display = 'flex';
+            }
+        }
+
+        function confirmDelete() {
+            if (transactionToDelete) {
+                const { id, type } = transactionToDelete;
+                const currentTabData = transactions[activeTab];
+                
+                if (!currentTabData) return;
+                
+                if (type === 'income') {
+                    currentTabData.incomes = currentTabData.incomes.filter(t => t.id !== id);
+                } else {
+                    currentTabData.expenses = currentTabData.expenses.filter(t => t.id !== id);
+                }
+                
+                updateUI();
+                saveData();
+                closeDeleteModal();
+                alert('ট্রানজেকশন সফলভাবে ডিলিট করা হয়েছে!');
+            }
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+            transactionToDelete = null;
+        }
+
+        // Export functions
+        function openExportModal() {
+            document.getElementById('exportModal').style.display = 'flex';
+            selectedExportType = '';
+            updateExportButton();
+        }
+
+        function closeExportModal() {
+            document.getElementById('exportModal').style.display = 'none';
+        }
+
+        function selectExportType(type) {
+            selectedExportType = type;
+            
+            // Update UI
+            document.querySelectorAll('.export-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            event.target.closest('.export-option').classList.add('selected');
+            
+            updateExportButton();
+        }
+
+        function updateExportButton() {
+            const exportButton = document.getElementById('exportButton');
+            exportButton.disabled = !selectedExportType;
+        }
+
+        function handleExport() {
+            if (selectedExportType === 'excel') {
+                exportToExcel();
+            } else if (selectedExportType === 'pdf') {
+                exportToPDF();
+            }
+        }
+
+        function exportToExcel() {
+            alert('Excel এক্সপোর্ট ফিচারটি শীঘ্রই যোগ করা হবে!');
+            closeExportModal();
+        }
+
+        function exportToPDF() {
+            const currentTab = tabs.find(t => t.id === activeTab);
+            const currentTabData = transactions[activeTab] || { incomes: [], expenses: [] };
+            const { totalIncome, totalExpense, balance } = calculateTotals();
+            
+            let pdfContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>আয়-ব্যয় রিপোর্ট</title>
+                    <meta charset="UTF-8">
+                    <style>
+                        body { 
+                            font-family: Arial, sans-serif; 
+                            padding: 20px; 
+                            direction: ltr;
+                        }
+                        .header { 
+                            text-align: center; 
+                            color: #2c3e50; 
+                            margin-bottom: 30px; 
+                            border-bottom: 2px solid #3498db;
+                            padding-bottom: 20px;
+                        }
+                        .summary { 
+                            background: #f8f9fa; 
+                            padding: 20px; 
+                            border-radius: 10px; 
+                            margin-bottom: 20px; 
+                            border-left: 5px solid #3498db;
+                        }
+                        .table { 
+                            width: 100%; 
+                            border-collapse: collapse; 
+                            margin-top: 20px; 
+                            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+                        }
+                        .table th, .table td { 
+                            border: 1px solid #ddd; 
+                            padding: 12px; 
+                            text-align: left; 
+                        }
+                        .table th { 
+                            background-color: #3498db; 
+                            color: white; 
+                            font-weight: bold;
+                        }
+                        .table tr:nth-child(even) {
+                            background-color: #f8f9fa;
+                        }
+                        .income { color: #27ae60; font-weight: bold; }
+                        .expense { color: #e74c3c; font-weight: bold; }
+                        .negative { color: #e74c3c; font-weight: bold; }
+                        .positive { color: #27ae60; font-weight: bold; }
+                        .report-section {
+                            margin-bottom: 30px;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>💰 আয়-ব্যয় রিপোর্ট</h1>
+                        <p><strong>ব্যবহারকারী:</strong> ${currentUser.displayName}</p>
+                        <p><strong>ট্যাব:</strong> ${currentTab ? currentTab.name : 'ব্যক্তিগত'}</p>
+                        <p><strong>ইমেইল:</strong> ${currentUser.email}</p>
+                        <p><strong>রিপোর্ট তারিখ:</strong> ${new Date().toLocaleDateString('bn-BD')}</p>
+                    </div>
+                    
+                    <div class="report-section">
+                        <div class="summary">
+                            <h2>💰 আর্থিক সারাংশ</h2>
+                            <p><strong>মোট আয়:</strong> <span class="income">৳${totalIncome.toLocaleString('bn-BD')}</span></p>
+                            <p><strong>মোট ব্যয়:</strong> <span class="expense">৳${totalExpense.toLocaleString('bn-BD')}</span></p>
+                            <p><strong>বর্তমান ব্যালেন্স:</strong> <span class="${balance < 0 ? 'negative' : 'positive'}">৳${balance.toLocaleString('bn-BD')}</span></p>
+                            ${balance < 0 ? '<p style="color: #e74c3c; font-weight: bold;">⚠️ সতর্কতা: আপনার ব্যয় আয়ের থেকে বেশি!</p>' : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="report-section">
+                        <h2>📊 ট্রানজেকশন তালিকা</h2>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>তারিখ</th>
+                                    <th>ধরন</th>
+                                    <th>বিবরণ</th>
+                                    <th>পরিমাণ (৳)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+
+            const allTransactions = [
+                ...currentTabData.incomes.map(t => ({
+                    তারিখ: t.date,
+                    ধরন: 'আয়',
+                    বিবরণ: t.source + (t.description ? ` - ${t.description}` : ''),
+                    পরিমাণ: t.amount
+                })),
+                ...currentTabData.expenses.map(t => ({
+                    তারিখ: t.date,
+                    ধরন: 'ব্যয়',
+                    বিবরণ: t.category + (t.description ? ` - ${t.description}` : ''),
+                    পরিমাণ: -t.amount
+                }))
+            ].sort((a, b) => new Date(b.তারিখ) - new Date(a.তারিখ));
+
+            allTransactions.forEach(transaction => {
+                pdfContent += `
+                    <tr>
+                        <td>${transaction.তারিখ}</td>
+                        <td>${transaction.ধরন}</td>
+                        <td>${transaction.বিবরণ}</td>
+                        <td class="${transaction.পরিমাণ >= 0 ? 'income' : 'expense'}">
+                            ${transaction.পরিমাণ >= 0 ? '+' : ''}${transaction.পরিমাণ.toLocaleString('bn-BD')}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            pdfContent += `
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; text-align: center; color: #666;">
+                        <p>এই রিপোর্টটি আয়-ব্যয় ট্র্যাকার অ্যাপ থেকে তৈরি হয়েছে</p>
+                        <p>তৈরির তারিখ: ${new Date().toLocaleString('bn-BD')}</p>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            // Download as HTML file
+            const blob = new Blob([pdfContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const tabName = currentTab ? currentTab.name : 'ব্যক্তিগত';
+            a.download = `আয়-ব্যয়-রিপোর্ট-${tabName}-${new Date().toISOString().split('T')[0]}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            closeExportModal();
+            alert('রিপোর্ট ডাউনলোড শুরু হয়েছে! এটি প্রিন্ট করতে Ctrl+P চাপুন।');
+        }
+
+        // Initialize the app when page loads
+        window.onload = initApp;
+    </script>
+</body>
+</html>
